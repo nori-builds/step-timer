@@ -580,7 +580,7 @@
       S('そのまま茹でる', 480, 'medium', 'tap', 'はじめの1分は、ときどき転がすと黄身が真ん中に'),
       S('火を止めて、卵を冷たい水に入れて冷ます', 120, 'off'),
     ] },
-    { presetId: 'egg-hard', name: '固ゆで卵', items: '卵、鍋、お玉、ボウルに冷たい水', steps: [
+    { presetId: 'egg-hard', name: 'ゆで卵', items: '卵、鍋、お玉、ボウルに冷たい水', steps: [
       S('鍋にたっぷりのお湯を沸かす', null, 'strong'),
       S('お玉で卵をそっと入れる', null, 'medium'),
       S('そのまま茹でる', 540, 'medium'),
@@ -599,11 +599,12 @@
       S('茹でる', 660, 'medium', 'tap', 'はじめの1分は、ときどき混ぜる'),
       S('火を止めて、ザルにあげる', null, 'off', 'tap', 'ゆで汁を少し取っておくと、ソースに使えます'),
     ] },
-    { presetId: 'broccoli', name: '蒸しブロッコリー', items: 'ブロッコリー、フライパン、蓋、水（50ml）、塩少し', steps: [
-      S('小房に分けてフライパンに並べ、水と塩を入れる', null, 'none'),
-      S('蓋をして蒸す', 180, 'medium'),
-      S('蓋を取って、水気を飛ばす', 30, 'medium'),
-      S('火を止めて、お皿に取る', null, 'off'),
+    { presetId: 'potato-firm', name: '崩れないじゃがいも', items: 'じゃがいも、鍋、たっぷりのお湯、包丁', steps: [
+      S('鍋にたっぷりのお湯を沸かす', null, 'strong', 'tap', 'お湯が少ないと、じゃがいもを入れたときに冷めて効果が出にくい'),
+      S('沸くまでに、じゃがいもを使いたい大きさに切る', null, 'strong', 'tap', '丸ごとでも、角切りでもOK'),
+      S('沸いたら火を止めて、じゃがいもを入れる', null, 'off'),
+      S('火を止めたまま置いておく', 1200, 'off', 'tap', '長くなってもOK。この間に、ほかの具材の準備をしてね'),
+      S('ほかの具材と一緒に煮込む', null, 'none', 'tap', 'カレーや煮物に。置いたお湯は使っても捨ててもOK'),
     ] },
     { presetId: 'cup-ramen', name: 'カップラーメン', items: 'カップラーメン、やかんか鍋、水、箸', steps: [
       S('お湯を沸かす', null, 'strong', 'tap', '水はカップの線より少し多めに'),
@@ -626,6 +627,10 @@
     const before = recipes.length;
     recipes = recipes.filter(r => !r.presetId || ids.has(r.presetId));
     let changed = recipes.length !== before;
+    // 名前を変えたもの: 元の名前のままなら、新しい名前にする（利用者が自分で変えた名前はそのまま）
+    for (const r of recipes) {
+      if (r.presetId === 'egg-hard' && r.name === '固ゆで卵') { r.name = 'ゆで卵'; changed = true; }
+    }
     for (const p of PRESETS) {
       if (seen.has(p.presetId)) continue;
       seen.add(p.presetId);
