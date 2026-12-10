@@ -283,6 +283,12 @@
   .gate h2 { justify-content: center; font-size: 22px; margin: 4px 0 8px; }
   .gate-icon { font-size: 52px; line-height: 1; }
   .gate p { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.7; }
+  /* 紹介コード（ほかの画面より上に出す。背景は不透明にして中を見せない） */
+  #invite { z-index: 50; background: var(--cream); }
+  #invite .sheet { box-shadow: 0 6px 24px rgba(60,40,30,.15); background: #fff; }
+  #inviteCode { display: block; width: 100%; margin-top: 16px; padding: 14px; border: 2px solid var(--line); border-radius: 14px; font-size: 22px; font-weight: 700; text-align: center; letter-spacing: .08em; background: var(--cream); }
+  #inviteCode:focus { outline: none; border-color: var(--coral); }
+  #inviteMsg { min-height: 1.7em; margin-top: 8px; color: #C0392B; font-size: 15px; }
 
   .how-box { background: #fff; border-radius: 16px; padding: 12px 14px; margin-bottom: 10px; font-size: 15px; }
   .mini-how { margin: 6px 0 0; padding-left: 1.3em; font-size: 14px; line-height: 1.7; color: var(--ink-soft); }
@@ -544,6 +550,18 @@
     <button id="gateOk" class="ok-btn"></button>
     <button id="gateCancel" class="text-btn">やめる</button>
   </div>
+</div>
+
+<!-- 紹介コード -->
+<div id="invite" class="sheet-bg center" hidden>
+  <form id="inviteForm" class="sheet gate" role="dialog" aria-labelledby="inviteTitle" autocomplete="off">
+    <div class="gate-icon">🍲</div>
+    <h2 id="inviteTitle">紹介コードを入れてね</h2>
+    <p>教えてもらったコードを入れると、使えるようになります</p>
+    <input id="inviteCode" type="text" inputmode="latin" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="コード" aria-label="紹介コード">
+    <p id="inviteMsg" role="alert"></p>
+    <button type="submit" class="ok-btn" style="margin-top:8px">はいる</button>
+  </form>
 </div>
 
 <div id="toast" class="toast"></div>
@@ -1750,11 +1768,40 @@
   $('installHint').hidden = !(isIOS && !standalone);
   $('testBadge').hidden = !TEST;
   renderHome();
-  if (run && run.steps && run.steps[run.index]) { prepId = run.recipeId; beginRunning(); }
+  const startApp = () => {
+    if (run && run.steps && run.steps[run.index]) { prepId = run.recipeId; beginRunning(); }
+    else {
+      if (run) save('run', null), run = null;
+      if (location.hash.includes('r=')) checkHash();
+      else if (!load('helpSeen', false)) openHelp();
+    }
+  };
+
+  // ---------- 紹介コード ----------
+  // コードそのものは書かず、'steptimer-invite:' + コード（小文字・半角）の SHA-256 を置く
+  const INVITE_HASH = 'e8624bd85219872791a7961bd024d4e0ba4eef7be67128e997bfa076a8d45bdf';
+  const normCode = s => s.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+  const sha256 = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))]
+    .map(b => b.toString(16).padStart(2, '0')).join('');
+  // この機能より前から使っている端末（つかいかたを閉じたことがある）は通す
+  if (!load('invited', false) && load('helpSeen', false)) save('invited', true);
+  if (load('invited', false)) startApp();
   else {
-    if (run) save('run', null), run = null;
-    if (location.hash.includes('r=')) checkHash();
-    else if (!load('helpSeen', false)) openHelp();
+    $('invite').hidden = false;
+    $('inviteForm').onsubmit = async e => {
+      e.preventDefault();
+      const code = normCode($('inviteCode').value);
+      if (!code) { $('inviteMsg').textContent = 'コードを入れてね'; return; }
+      if (await sha256('steptimer-invite:' + code) !== INVITE_HASH) {
+        $('inviteMsg').textContent = 'コードがちがうみたい。もう一度たしかめてね';
+        $('inviteCode').select();
+        return;
+      }
+      save('invited', true);
+      $('inviteCode').blur();
+      $('invite').hidden = true;
+      startApp();
+    };
   }
 })();
 </script>
