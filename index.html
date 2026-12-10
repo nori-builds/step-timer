@@ -397,7 +397,7 @@
     <p class="learn-note">変えたい手順だけチェックしてね。チェックを外した手順は、今までの時間のままです。</p>
     <div id="learnList"></div>
   </div>
-  <button id="backBtn" class="back">もどる</button>
+  <button id="backBtn" class="back">おわり</button>
 </section>
 
 <!-- 編集 -->
@@ -1414,9 +1414,9 @@
     announce('done', 'できあがりです');
     releaseMediaSession(8000);
   }
-  // チェックが1つもなければ、保存しないで終わる（「もどる」）
+  // チェックが1つもなければ、保存しないで終わる（「おわり」）
   function setBackLabel() {
-    $('backBtn').textContent = document.querySelector('#learnList input:checked') ? '保存して もどる' : 'もどる';
+    $('backBtn').textContent = document.querySelector('#learnList input:checked') ? '保存して おわり' : 'おわり';
   }
   $('learnList').addEventListener('change', setBackLabel);
   $('backBtn').onclick = () => {
