@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-title" content="おなべ">
 <meta name="theme-color" content="#FFF7EC">
 <title>おなべタイマー</title>
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" id="favSvg" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -651,6 +651,50 @@
   const flame = x => `<path class="flame" d="M${x} 196 Q${x - 11} 188 ${x - 5} 176 Q${x - 2} 182 ${x} 180 Q${x - 2} 170 ${x + 4} 164 Q${x + 4} 174 ${x + 9} 180 Q${x + 12} 188 ${x} 196 Z" fill="#FF8A3D" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`;
   const FLAMES = { strong: [74, 100, 126], medium: [87, 113], weak: [100] };
   const STEAM = `<g class="steam" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M78 30 q-6 -8 0 -16 q6 -8 0 -16"/><path d="M100 26 q-6 -8 0 -16 q6 -8 0 -16"/><path d="M122 30 q-6 -8 0 -16 q6 -8 0 -16"/></g>`;
+  // ---------- 季節の飾り（日付で自動。?season=xmas などで試せる） ----------
+  const SEASONS = [
+    // [名前, 始まり(月,日), 終わり(月,日)]
+    ['newyear', 1, 1, 1, 7],
+    ['setsubun', 1, 25, 2, 3],
+    ['sakura', 3, 25, 4, 15],
+    ['kodomo', 4, 25, 5, 5],
+    ['halloween', 10, 15, 10, 31],
+    ['xmas', 12, 1, 12, 25],
+  ];
+  const SEASON = (() => {
+    const q = new URLSearchParams(location.search).get('season');
+    if (q) return q;
+    const d = new Date(), n = (d.getMonth() + 1) * 100 + d.getDate();
+    const hit = SEASONS.find(([, m1, d1, m2, d2]) => n >= m1 * 100 + d1 && n <= m2 * 100 + d2);
+    return hit ? hit[0] : '';
+  })();
+  const blossom = (x, y, s = 1) => `<g transform="translate(${x} ${y}) scale(${s})" fill="#FFC6D9" stroke="${INK}" stroke-width="2.5">${[0, 72, 144, 216, 288].map(r => `<ellipse cx="0" cy="-7" rx="5" ry="7" transform="rotate(${r})"/>`).join('')}<circle r="3" fill="#FF8FB1" stroke="none"/></g>`;
+  const DECOR = {
+    // サンタ帽
+    xmas: `<path d="M74 44 Q82 14 120 14 Q148 14 150 32 Q138 24 126 44 Z" fill="#E5484D" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="66" y="38" width="68" height="16" rx="8" fill="#fff" stroke="${INK}" stroke-width="5"/>
+      <circle cx="150" cy="34" r="9" fill="#fff" stroke="${INK}" stroke-width="5"/>`,
+    // 鏡もち
+    newyear: `<ellipse cx="100" cy="46" rx="28" ry="11" fill="#fff" stroke="${INK}" stroke-width="5"/>
+      <ellipse cx="100" cy="32" rx="20" ry="9" fill="#fff" stroke="${INK}" stroke-width="5"/>
+      <circle cx="100" cy="18" r="8" fill="#FF9F2E" stroke="${INK}" stroke-width="4"/>
+      <path d="M100 11 q6 -6 12 -2 q-6 5 -12 2z" fill="#5DBB63" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`,
+    // 鬼のつの
+    setsubun: `<path d="M60 62 Q60 38 66 22 Q76 40 80 60 Z" fill="#FFC93C" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M120 60 Q124 40 134 22 Q140 38 140 62 Z" fill="#FFC93C" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M63 46 L77 50 M123 50 L137 46" ${SK} stroke-width="3"/>`,
+    // さくら
+    sakura: blossom(62, 56, 1.1) + blossom(140, 52) + blossom(104, 30, .8),
+    // 新聞紙のかぶと
+    kodomo: `<path d="M62 52 L100 10 L138 52 Z" fill="#7FB5E8" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M70 44 L54 22 L84 36 Z M130 44 L146 22 L116 36 Z" fill="#7FB5E8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M56 50 L144 50 L140 60 L60 60 Z" fill="#FFC93C" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`,
+    // 魔女のぼうし
+    halloween: `<path d="M78 48 Q90 30 98 14 Q104 6 114 12 Q108 20 108 28 Q114 38 124 48 Z" fill="#7A5AB8" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+      <path d="M84 40 L118 40 L122 46 L80 46 Z" fill="#FF8A3D" stroke="none"/>
+      <ellipse cx="100" cy="50" rx="46" ry="8" fill="#7A5AB8" stroke="${INK}" stroke-width="5"/>`,
+  };
+
   // state: strong / medium / weak / off / none / alarm / done / idle
   function pot(state = 'idle') {
     const face = { strong: 'hot', medium: 'normal', weak: 'warm', off: 'sleep', none: 'normal', alarm: 'wow', done: 'happy', idle: 'normal' }[state] || 'normal';
@@ -671,10 +715,17 @@
       <g class="lid">
         <path d="M28 76 Q100 34 172 76 Z" fill="#C9D7E4" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
         <rect x="88" y="40" width="24" height="14" rx="7" fill="#FF8A5B" stroke="${INK}" stroke-width="5"/>
+        ${DECOR[SEASON] || ''}
       </g>
       </g>
       ${state === 'off' ? ZZZ : ''}
     </svg>`;
+  }
+  // タブのアイコンにも季節の飾りを付ける
+  if (DECOR[SEASON]) {
+    const svg = pot('idle').replace(/class="[^"]*"/g, '');
+    document.querySelectorAll('link[rel="icon"]').forEach(l => { if (l.id !== 'favSvg') l.remove(); });
+    $('favSvg').href = 'data:image/svg+xml,' + encodeURIComponent(svg);
   }
 
   // ---------- 音・声（MeltTime と同じ仕組み） ----------
