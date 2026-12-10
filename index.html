@@ -1382,12 +1382,17 @@
     $('learnBox').hidden = !cands.length;
     $('learnList').innerHTML = cands.map(c =>
       `<label><input type="checkbox" data-i="${c.i}" data-v="${c.to}"${c.checked ? ' checked' : ''}><span>${esc(r.steps[c.i].text)}</span><span class="chg">${fmt(c.from)} → ${fmt(c.to)}</span></label>`).join('');
-    $('backBtn').textContent = cands.length ? '保存して もどる' : 'もどる';
     $('backBtn').dataset.rid = rid;
+    setBackLabel();
     show('done', '');
     announce('done', 'できあがりです');
     releaseMediaSession(8000);
   }
+  // チェックが1つもなければ、保存しないで終わる（「もどる」）
+  function setBackLabel() {
+    $('backBtn').textContent = document.querySelector('#learnList input:checked') ? '保存して もどる' : 'もどる';
+  }
+  $('learnList').addEventListener('change', setBackLabel);
   $('backBtn').onclick = () => {
     const r = findRecipe($('backBtn').dataset.rid);
     let n = 0;
