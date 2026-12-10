@@ -1369,9 +1369,12 @@
     if (r && r.steps.length === run.steps.length) {
       run.steps.forEach((s, i) => {
         if (s.sec == null || r.steps[i].sec == null) return;
-        const touched = run.actual[i] != null || (run.adj[i] || 0) !== 0;
+        // 最初からチェックを付けるのは、±ボタンで自分で時間を変えた手順だけ
+        // 早めに「次へ」を押しただけ・始める前に今回だけ変えただけの手順は、候補に出すがチェックなし
+        const bumped = (run.adj[i] || 0) !== 0;
+        const touched = run.actual[i] != null || bumped;
         const v = run.actual[i] ?? (s.sec + (run.adj[i] || 0));
-        if (v !== r.steps[i].sec && (touched || run.prep[i])) cands.push({ i, from: r.steps[i].sec, to: v, checked: touched });
+        if (v !== r.steps[i].sec && (touched || run.prep[i])) cands.push({ i, from: r.steps[i].sec, to: v, checked: bumped });
       });
     }
     const name = run.name, rid = run.recipeId;
