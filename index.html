@@ -151,6 +151,9 @@
   .ctrl { flex: 1; max-width: 110px; padding: 14px 0; border-radius: 18px; background: rgba(255,255,255,.8); font-size: 17px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.08); }
   .ctrl:active { transform: translateY(2px); box-shadow: none; }
   .ctrl.pause { background: #fff; }
+  .ctrls-wrap { width: 100%; }
+  .ctrls.fine { margin-top: 8px; }
+  .ctrl.small { max-width: 90px; padding: 8px 0; border-radius: 14px; font-size: 14px; color: var(--ink-soft); background: rgba(255,255,255,.55); box-shadow: 0 2px 0 rgba(0,0,0,.06); }
   .next-btn { margin-top: 12px; width: min(100%, 340px); padding: 16px 0; border-radius: 22px; background: #fff; font-size: 20px; font-weight: 800; box-shadow: 0 4px 0 rgba(0,0,0,.1); }
   .next-btn.big { padding: 26px 0; font-size: 28px; background: var(--accent); color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.18); letter-spacing: .08em; }
   .next-btn:active { transform: translateY(3px); }
@@ -203,7 +206,8 @@
   .done-title { font-size: clamp(40px, 13vw, 60px); font-weight: 800; letter-spacing: .06em; }
   .done-sub { font-size: 20px; font-weight: 700; margin: 4px 0 6px; }
   .learn { width: 100%; text-align: left; }
-  .learn h3 { font-size: 16px; margin: 0 0 8px; }
+  .learn h3 { font-size: 16px; margin: 0 0 4px; }
+  .learn-note { font-size: 13px; color: var(--ink-soft); line-height: 1.5; margin: 0 0 8px; }
   .learn label { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.4; }
   .learn label:last-of-type { border-bottom: 0; }
   .learn input { width: 24px; height: 24px; flex: none; accent-color: #4FA65A; }
@@ -350,10 +354,16 @@
   <p id="runDo" class="do"></p>
   <p id="runTip" class="tip"></p>
   <p id="runNext" class="nextp"></p>
-  <div id="timedCtrls" class="ctrls">
-    <button id="minus30" class="ctrl">−30秒</button>
-    <button id="pauseBtn" class="ctrl pause">一時停止</button>
-    <button id="plus30" class="ctrl">＋30秒</button>
+  <div id="timedCtrls" class="ctrls-wrap">
+    <div class="ctrls">
+      <button id="minus60" class="ctrl">−1分</button>
+      <button id="pauseBtn" class="ctrl pause">一時停止</button>
+      <button id="plus60" class="ctrl">＋1分</button>
+    </div>
+    <div class="ctrls fine">
+      <button id="minus30" class="ctrl small">−30秒</button>
+      <button id="plus30" class="ctrl small">＋30秒</button>
+    </div>
   </div>
   <button id="nextBtn" class="next-btn">次へ ›</button>
   <div class="hold-gap"></div>
@@ -378,6 +388,7 @@
   <div id="doneName" class="done-sub"></div>
   <div id="learnBox" class="box learn" hidden>
     <h3>次から、この時間にしますか？</h3>
+    <p class="learn-note">変えたい手順だけチェックしてね。チェックを外した手順は、今までの時間のままです。</p>
     <div id="learnList"></div>
   </div>
   <button id="backBtn" class="back">もどる</button>
@@ -513,7 +524,7 @@
     </ol>
     <h3>こんなときは</h3>
     <div class="faq">
-      <p>時間を足したい・減らしたい<small>タイマーの「−30秒」「＋30秒」</small></p>
+      <p>時間を足したい・減らしたい<small>タイマーの「−1分」「＋1分」（こまかく直すときは「−30秒」「＋30秒」）</small></p>
       <p>早めに次へ進みたい<small>「次へ」。かかった時間を覚えられます</small></p>
       <p>途中でやめたい<small>「ながおしで やめる」を長く押してね（ふつうに触っても止まりません）</small></p>
       <p>音が鳴らなかった<small>ほかのアプリに切り替えると鳴りません。画面はつけたままにしてね</small></p>
@@ -1330,6 +1341,8 @@
   }
   $('minus30').onclick = () => bump(-30);
   $('plus30').onclick = () => bump(30);
+  $('minus60').onclick = () => bump(-60);
+  $('plus60').onclick = () => bump(60);
   $('pauseBtn').onclick = () => {
     if (!run || run.alarmAt != null) return;
     if (run.pausedAt) { run.stepStartAt += Date.now() - run.pausedAt; run.pausedAt = null; }
